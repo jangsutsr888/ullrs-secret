@@ -50,7 +50,7 @@ def consolidation_plot(file, start, end, swe, depth, slope, aspect, elevation, d
         weather_data, start_days=start, end_days=end, slope_deg=slope, aspect_deg=aspect, target_elevation_ft=elevation
     )
 
-    fig = plot_d_total_curve(f_times, effective_temps, elevation_ft, swe_mm=swe, h0_snow_cm=depth, slope_deg=slope, aspect_deg=aspect, snow_density=density, lat=lat, lon=lon)
+    fig = plot_d_total_curve(f_times, effective_temps, elevation_ft, swe_mm=swe, h0_snow_cm=depth, slope_deg=slope, aspect_deg=aspect, snow_density=density, lat=lat, lon=lon, weather_source=weather_data.source)
     
     fig.savefig(output, dpi=150, bbox_inches="tight")
     click.echo(f"Chart saved to: {output}")
@@ -78,7 +78,7 @@ def pow_plot(file, start, end, slope, aspect, elevation, no_show, output):
         weather_data, start_days=start, end_days=end, slope_deg=slope, aspect_deg=aspect, target_elevation_ft=elevation
     )
 
-    fig = plot_pow_forecast(f_times, effective_temps, elevation_ft, lat, lon, slope_deg=slope, aspect_deg=aspect)
+    fig = plot_pow_forecast(f_times, effective_temps, elevation_ft, lat, lon, slope_deg=slope, aspect_deg=aspect, weather_source=weather_data.source)
     
     fig.savefig(output, dpi=150, bbox_inches="tight")
     click.echo(f"Chart saved to: {output}")
@@ -110,8 +110,14 @@ def bulk_pow_plot(config_file):
             return fetch_weather(config.source, **params_by_site[site.name])
 
         panels = build_powder_panels(config, fetch_site)
-        timezone_label = params_by_site[config.sites[0].name].get("timezone")
-        fig = plot_bulk_pow_forecast(panels, timezone_label=timezone_label)
+        importer_params = params_by_site[config.sites[0].name]
+        options_label = ", ".join(
+            f"{key}={value}" for key, value in sorted(importer_params.items())
+            if key not in {"lat", "lon", "timezone"} and value is not None
+        )
+        source_label = f"{config.source} ({options_label})" if options_label else config.source
+        fig = plot_bulk_pow_forecast(panels, timezone_label=importer_params.get("timezone"),
+                                     weather_source=source_label)
         try:
             fig.savefig(config.output, format="png", dpi=150, bbox_inches="tight")
             click.echo(f"Chart saved to: {config.output}")
@@ -143,7 +149,7 @@ def corn_plot(file, start, end, slope, aspect, elevation, density, no_show, outp
         weather_data, start_days=start, end_days=end, slope_deg=slope, aspect_deg=aspect, target_elevation_ft=elevation
     )
 
-    fig = plot_corn_forecast(f_times, effective_temps, elevation_ft, lat, lon, slope_deg=slope, aspect_deg=aspect, snow_density=density)
+    fig = plot_corn_forecast(f_times, effective_temps, elevation_ft, lat, lon, slope_deg=slope, aspect_deg=aspect, snow_density=density, weather_source=weather_data.source)
     
     fig.savefig(output, dpi=150, bbox_inches="tight")
     click.echo(f"Chart saved to: {output}")

@@ -19,10 +19,10 @@ def test_observation_keeps_imported_offset():
 def test_chart_labels_imported_clock_time(plot):
     first = datetime.fromisoformat("2026-03-14T12:00:00+01:00")
     times = [first + timedelta(hours=i) for i in range(12)]
-    fig = plot(times, [27.0] * len(times), 4500, lat=46, lon=-121)
+    fig = plot(times, [27.0] * len(times), 4500, lat=46, lon=-121, weather_source="nws")
     try:
         assert fig.axes[0].xaxis.get_major_formatter()(mdates.date2num(first)) == "03/14 12:00"
-        assert "UTC+01:00" in fig.axes[0].get_title()
+        assert "nws — UTC+01:00" in fig.axes[0].get_title()
     finally:
         plt.close(fig)
 

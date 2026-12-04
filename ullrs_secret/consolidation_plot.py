@@ -17,7 +17,7 @@ from ullrs_secret.core import (
 )
 from ullrs_secret.plot_utils import (
     format_weather_time_axis,
-    weather_time_title,
+    weather_provenance_title,
     compute_segment_integral,
     find_crossings_and_segments,
 )
@@ -207,7 +207,7 @@ from typing import List, Optional
 import matplotlib.figure
 
 
-def plot_d_total_curve(times: List[datetime], effective_temps: List[Optional[float]], elevation_ft: float, swe_mm: float = 30.0, h0_snow_cm: float = 20.0, slope_deg: float = 0.0, aspect_deg: float = 180.0, snow_density: Optional[float] = None, lat: Optional[float] = None, lon: Optional[float] = None) -> matplotlib.figure.Figure:
+def plot_d_total_curve(times: List[datetime], effective_temps: List[Optional[float]], elevation_ft: float, swe_mm: float = 30.0, h0_snow_cm: float = 20.0, slope_deg: float = 0.0, aspect_deg: float = 180.0, snow_density: Optional[float] = None, lat: Optional[float] = None, lon: Optional[float] = None, *, weather_source: Optional[str] = None) -> matplotlib.figure.Figure:
     """
     Generate a focused chart showing the multi-layer snowpack profile progression.
     Visualizes Crust, Slush, and Dry Snow layers over time in a stacked rectangle format.
@@ -366,7 +366,7 @@ def plot_d_total_curve(times: List[datetime], effective_temps: List[Optional[flo
     ax.set_title(
         f"Corn Base Consolidation - Elev: {elevation_ft} ft | Initial Snow Density: {real_density*100:.0f}%\n"
         f"Location: {lat_str}, {lon_str} | Slope: {slope_deg:.0f}° {aspect_label} aspect"
-        f"{weather_time_title(times)}\n"
+        f"{weather_provenance_title(times, weather_source=weather_source)}\n"
         f"SWE: {swe_mm} mm | Initial Depth: {h0_snow_cm} cm",
         fontsize=18, fontweight="bold", pad=15
     )

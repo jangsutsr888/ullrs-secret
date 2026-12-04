@@ -33,6 +33,15 @@ def weather_time_title(times: Sequence[datetime], *, timezone_label: Optional[st
     return f" — {'first sample: ' if varying_offsets else ''}UTC{offset[:3]}:{offset[3:]}"
 
 
+def weather_provenance_title(times: Sequence[datetime], *, weather_source: Optional[str] = None,
+                             timezone_label: Optional[str] = None, varying_offsets: bool = False,
+                             separator: str = " — ") -> str:
+    time_title = weather_time_title(times, timezone_label=timezone_label, varying_offsets=varying_offsets)
+    if weather_source and weather_source != "unknown":
+        return separator + weather_source + time_title
+    return time_title
+
+
 def format_weather_time_axis(ax: Axes, times: Sequence[datetime], *, show_offset: bool = False) -> None:
     """Locate ticks by instant and label them with offsets recorded by the importer."""
     ax.xaxis.set_major_locator(mdates.HourLocator(byhour=(0, 6, 12, 18), tz=timezone.utc))

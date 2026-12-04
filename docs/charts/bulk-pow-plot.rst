@@ -42,6 +42,11 @@ plot window.
 Reading the comparison
 ----------------------
 
+The figure heading shows the importer, its effective options, and the time
+zone. For example, ``openmeteo (model=best_match) — America/Los_Angeles``
+shows the default Open-Meteo settings. Site coordinates are not repeated in
+the heading.
+
 The rows are aligned by actual time, with date and time labels on every row.
 Labels follow the timestamp offsets supplied by the importer. If start times
 are unequal, later degradation does not necessarily mean longer preservation.
