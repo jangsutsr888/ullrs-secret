@@ -14,14 +14,15 @@ from ullrs_secret.core import (
 )
 from ullrs_secret.plot_utils import (
     format_weather_time_axis,
-    weather_time_title,
+    weather_provenance_title,
     compute_segment_integral,
     find_crossings_and_segments,
 )
 
 
 def plot_corn_forecast(times: List[datetime], effective_temps: List[Optional[float]], elevation_ft: float, lat: float, lon: float,
-                           slope_deg: float = 0.0, aspect_deg: float = 180.0, snow_density: float = 0.5) -> matplotlib.figure.Figure:
+                           slope_deg: float = 0.0, aspect_deg: float = 180.0, snow_density: float = 0.5, *,
+                           weather_source: Optional[str] = None) -> matplotlib.figure.Figure:
     """
     Generate the effective temperature forecast chart with melt/freeze integral annotations for corn snow.
     
@@ -162,7 +163,7 @@ def plot_corn_forecast(times: List[datetime], effective_temps: List[Optional[flo
     ax.set_title(
         f"Corn Snow Forecast - Elev: {elevation_ft} ft | Snow Density: {snow_density:.2f}\n"
         f"Location: {lat_str}, {lon_str} | Slope: {slope_deg:.0f}° {aspect_label} aspect"
-        f"{weather_time_title(times)}",
+        f"{weather_provenance_title(times, weather_source=weather_source)}",
         fontsize=18,
     )
     ax.set_ylabel("Temperature (°F)", fontsize=14)

@@ -77,7 +77,8 @@ def test_yml_importer_options_and_output(inputs, services, options, expected, mo
     assert lookups == [(46.91, -121.49), (48.86, -121.70)]
     assert [(d["lat"], d["lon"]) for d in fetches] == lookups
     assert [(d["model"], d["timezone"]) for d in fetches] == [expected, expected]
-    assert f"Powder preservation comparison — {expected[1]}" in titles
+    assert (f"Powder preservation comparison\n"
+            f"openmeteo (model={expected[0]}) — {expected[1]}") in titles
     with Image.open(path.parent / "comparison.png") as img:
         assert img.format == "PNG"
         img.verify()

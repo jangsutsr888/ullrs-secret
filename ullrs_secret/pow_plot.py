@@ -10,7 +10,7 @@ from matplotlib.axes import Axes
 
 from ullrs_secret.plot_utils import (
     format_weather_time_axis,
-    weather_time_title,
+    weather_provenance_title,
     compute_segment_integral,
     find_crossings_and_segments,
 )
@@ -52,7 +52,8 @@ class PowderPanel:
 
 
 def plot_pow_forecast(times: List[datetime], effective_temps: List[Optional[float]], elevation_ft: float, lat: float, lon: float,
-                           slope_deg: float = 0.0, aspect_deg: float = 180.0) -> matplotlib.figure.Figure:
+                           slope_deg: float = 0.0, aspect_deg: float = 180.0, *,
+                           weather_source: Optional[str] = None) -> matplotlib.figure.Figure:
     """
     Generate the effective temperature forecast chart with melt/freeze integral annotations for powder preservation.
 
@@ -84,7 +85,7 @@ def plot_pow_forecast(times: List[datetime], effective_temps: List[Optional[floa
     ax.set_title(
         f"Powder Preservation Forecast - Elev: {elevation_ft} ft\n"
         f"Location: {lat_str}, {lon_str} | Slope: {slope_deg:.0f}° {aspect_label} aspect"
-        f"{weather_time_title(times)}",
+        f"{weather_provenance_title(times, weather_source=weather_source)}",
         fontsize=18,
     )
     plt.xticks(rotation=45, ha="right", fontsize=12)
@@ -213,14 +214,16 @@ def _draw_powder_panel(ax: Axes, times: Sequence[datetime],
 
 
 def plot_bulk_pow_forecast(panels: Sequence[PowderPanel], *,
-                           timezone_label: Optional[str] = None) -> matplotlib.figure.Figure:
+                           timezone_label: Optional[str] = None,
+                           weather_source: Optional[str] = None) -> matplotlib.figure.Figure:
     """Stack aligned powder panels; the importer label is for the title only."""
     if not panels or any(not panel.times for panel in panels):
         raise ValueError("Each powder panel needs weather timestamps.")
 
-    figure_height = 3.1 * len(panels) + 3.8
+    header_height = 1.1 if weather_source else .8
+    figure_height = 3.1 * len(panels) + 3.0 + header_height
     fig, rows = plt.subplots(len(panels), 1, squeeze=False, figsize=(15, figure_height))
-    fig.subplots_adjust(left=.085, right=.965, top=1 - .8 / figure_height,
+    fig.subplots_adjust(left=.085, right=.965, top=1 - header_height / figure_height,
                         bottom=3.3 / figure_height, hspace=.45)
     window_start = min(min(panel.times) for panel in panels)
     window_end = max(max(panel.times) for panel in panels)
@@ -240,11 +243,13 @@ def plot_bulk_pow_forecast(panels: Sequence[PowderPanel], *,
         handles, labels = ax.get_legend_handles_labels()
         legend.update(zip(labels, handles))
 
-    heading = "Powder preservation comparison" + weather_time_title(
-        panels[0].times, timezone_label=timezone_label, varying_offsets=offset_changes,
-    )
+    heading = "Powder preservation comparison"
     if starts_differ:
         heading += " — site start times differ"
+    heading += weather_provenance_title(
+        panels[0].times, timezone_label=timezone_label, varying_offsets=offset_changes,
+        weather_source=weather_source, separator="\n",
+    )
     fig.suptitle(heading, y=1 - .12 / figure_height, fontsize=16)
     fig.legend(legend.values(), legend.keys(), loc="center", ncol=min(4, len(legend)),
                bbox_to_anchor=(.5, 2.75 / figure_height), fontsize=9)

@@ -44,7 +44,8 @@ def main():
         lat=lat,
         lon=lon,
         slope_deg=terrain['slope_deg'],
-        aspect_deg=terrain['aspect_deg']
+        aspect_deg=terrain['aspect_deg'],
+        weather_source=weather_data.source,
     )
 
     output_path = os.path.abspath(os.path.join(current_dir, "..", "example", "integration-pow-forecast.png"))
