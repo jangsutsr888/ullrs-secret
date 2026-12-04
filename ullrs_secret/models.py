@@ -4,11 +4,7 @@ from dataclasses import asdict, dataclass
 from datetime import datetime
 from typing import List, Optional, Tuple
 
-import pytz
-
 logger = logging.getLogger(__name__)
-
-PT_ZONE = pytz.timezone("America/Los_Angeles")
 
 @dataclass
 class Observation:
@@ -20,8 +16,7 @@ class Observation:
 
     @property
     def time(self) -> datetime:
-        dt_obj = datetime.fromisoformat(self.time_iso)
-        return dt_obj.astimezone(PT_ZONE)
+        return datetime.fromisoformat(self.time_iso)
 
     @classmethod
     def from_dict(cls, data: dict) -> "Observation":

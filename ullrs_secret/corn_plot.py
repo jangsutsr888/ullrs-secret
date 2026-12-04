@@ -3,7 +3,6 @@
 from datetime import datetime
 from typing import List, Optional
 
-import matplotlib.dates as mdates
 import matplotlib.figure
 import matplotlib.pyplot as plt
 
@@ -14,7 +13,8 @@ from ullrs_secret.core import (
     get_consolidation_coefficients,
 )
 from ullrs_secret.plot_utils import (
-    PT_ZONE,
+    format_weather_time_axis,
+    weather_time_title,
     compute_segment_integral,
     find_crossings_and_segments,
 )
@@ -161,14 +161,13 @@ def plot_corn_forecast(times: List[datetime], effective_temps: List[Optional[flo
 
     ax.set_title(
         f"Corn Snow Forecast - Elev: {elevation_ft} ft | Snow Density: {snow_density:.2f}\n"
-        f"Location: {lat_str}, {lon_str} | Slope: {slope_deg:.0f}° {aspect_label} aspect | Timezone: US Pacific Time (PT)",
+        f"Location: {lat_str}, {lon_str} | Slope: {slope_deg:.0f}° {aspect_label} aspect"
+        f"{weather_time_title(times)}",
         fontsize=18,
     )
     ax.set_ylabel("Temperature (°F)", fontsize=14)
 
-    ax.xaxis.set_major_locator(mdates.HourLocator(interval=6, tz=PT_ZONE))
-    ax.xaxis.set_major_formatter(mdates.DateFormatter("%m/%d %H:00", tz=PT_ZONE))
-    ax.xaxis.set_minor_locator(mdates.HourLocator(interval=1, tz=PT_ZONE))
+    format_weather_time_axis(ax, times)
     ax.grid(True, which="major", axis="x", color="gray", linestyle="-", alpha=0.6)
     ax.grid(True, which="minor", axis="x", color="gray", linestyle=":", alpha=0.4)
     ax.grid(True, which="major", axis="y", color="gray", linestyle="--", alpha=0.5)

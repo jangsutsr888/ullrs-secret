@@ -98,10 +98,9 @@ for every row. Otherwise the corresponding effective-temperature value may be
 Time behavior
 -------------
 
-``Observation.time`` parses the ISO timestamp and converts it to
-``America/Los_Angeles``. The chart axes also use that zone. Store valid,
-offset-aware timestamps even if the source is elsewhere; do not write naive
-local times.
+``Observation.time`` preserves the offset in the ISO timestamp. Chart labels
+use the importer-provided offsets, while calculations compare actual instants.
+Store valid, offset-aware timestamps; do not write naive local times.
 
 Adding an importer
 ------------------

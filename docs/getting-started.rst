@@ -80,8 +80,8 @@ may be fractional. For example, ``--start 1.5 --end 4`` selects the period from
 36 hours through 96 hours after the first observation.
 
 All chart commands accept ``--no-show`` for non-interactive operation and
-``--output`` for the PNG path. The current plotting code formats chart times in
-US Pacific Time, even when an importer stores another time-zone offset.
+``--output`` for the PNG path. Chart ticks show the local times recorded by the importer. If the offset
+changes in the displayed window, labels include it.
 
 .. code-block:: console
 

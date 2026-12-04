@@ -1,11 +1,14 @@
 """Shared helpers for forecast and consolidation plot modules."""
 import math
 import logging
-from datetime import datetime, timedelta
-from typing import List, Optional, Tuple
+from bisect import bisect_right
+from datetime import datetime, timedelta, timezone
+from typing import List, Optional, Sequence, Tuple
 
 import click
-import pytz
+import matplotlib.dates as mdates
+from matplotlib.axes import Axes
+from matplotlib.ticker import FuncFormatter
 
 from ullrs_secret.core import (
     effective_temperature_f,
@@ -18,7 +21,37 @@ from ullrs_secret.models import WeatherData
 
 logger = logging.getLogger(__name__)
 
-PT_ZONE = pytz.timezone("America/Los_Angeles")
+def weather_time_title(times: Sequence[datetime], *, timezone_label: Optional[str] = None,
+                       varying_offsets: bool = False) -> str:
+    """Return a title suffix without inferring a named zone from an offset."""
+    if timezone_label:
+        return f" — {timezone_label}"
+    if not times or times[0].utcoffset() is None:
+        return ""
+    offset = times[0].strftime("%z")
+    varying_offsets = varying_offsets or any(t.utcoffset() != times[0].utcoffset() for t in times)
+    return f" — {'first sample: ' if varying_offsets else ''}UTC{offset[:3]}:{offset[3:]}"
+
+
+def format_weather_time_axis(ax: Axes, times: Sequence[datetime], *, show_offset: bool = False) -> None:
+    """Locate ticks by instant and label them with offsets recorded by the importer."""
+    ax.xaxis.set_major_locator(mdates.HourLocator(byhour=(0, 6, 12, 18), tz=timezone.utc))
+    ax.xaxis.set_minor_locator(mdates.HourLocator(tz=timezone.utc))
+    if not times:
+        return
+
+    recorded = sorted(times, key=mdates.date2num)
+    positions = mdates.date2num(recorded)
+    offsets = [t.utcoffset() for t in recorded]
+    label_format = "%m/%d %H:%M %z" if show_offset or len(set(offsets)) > 1 else "%m/%d %H:%M"
+
+    def label(position, _index):
+        i = max(0, bisect_right(positions, position) - 1)
+        offset = offsets[i]
+        zone = timezone(offset) if offset is not None else timezone.utc
+        return mdates.num2date(position, tz=zone).strftime(label_format)
+
+    ax.xaxis.set_major_formatter(FuncFormatter(label))
 
 
 def calculate_distance_miles(lat1, lon1, lat2, lon2):
@@ -58,7 +91,7 @@ def load_weather_data(weather_data: dict):
     times, temps_f, rh_values, dew_points_f, cloud_cover_pct = [], [], [], [], []
     for obs in data.get("observations", []):
         dt_obj = datetime.fromisoformat(obs["time_iso"])
-        times.append(dt_obj.astimezone(PT_ZONE))
+        times.append(dt_obj)
         temps_f.append(obs["air_temp_f"])
         rh_values.append(obs["relative_humidity_pct"])
         dew_points_f.append(obs.get("dew_point_f"))
