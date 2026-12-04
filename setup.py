@@ -34,6 +34,7 @@ setup(
         "pandas>=2.2",
         "scipy==1.13.1",
         "pytz>=2024.1",
+        "PyYAML>=6",
         "cdsapi",
         "xarray",
         "netCDF4",

@@ -14,6 +14,7 @@ from ullrs_secret.core import (
 )
 from ullrs_secret.plot_utils import (
     format_weather_time_axis,
+    weather_time_title,
     compute_segment_integral,
     find_crossings_and_segments,
 )
@@ -160,7 +161,8 @@ def plot_corn_forecast(times: List[datetime], effective_temps: List[Optional[flo
 
     ax.set_title(
         f"Corn Snow Forecast - Elev: {elevation_ft} ft | Snow Density: {snow_density:.2f}\n"
-        f"Location: {lat_str}, {lon_str} | Slope: {slope_deg:.0f}° {aspect_label} aspect",
+        f"Location: {lat_str}, {lon_str} | Slope: {slope_deg:.0f}° {aspect_label} aspect"
+        f"{weather_time_title(times)}",
         fontsize=18,
     )
     ax.set_ylabel("Temperature (°F)", fontsize=14)

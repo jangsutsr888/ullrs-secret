@@ -19,6 +19,7 @@ integration_test: install
 	$(PYTHON) integration_test/run_pow.py
 	$(PYTHON) integration_test/run_consolidation.py
 	$(PYTHON) integration_test/run_corn.py
+	$(PYTHON) -m pytest integration_test/test_bulk_pow.py
 
 $(DOCS_STAMP): setup.py pyproject.toml | venv
 	$(PIP) install -e ".[docs]"
