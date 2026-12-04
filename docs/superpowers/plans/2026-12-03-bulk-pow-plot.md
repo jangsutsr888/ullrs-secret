@@ -18,7 +18,7 @@
 
 ## Review focus
 
-- Ten sites: PNG height grows; titles, ticks, and footer remain visible (task 1).
+- Layout at the expected high end (around ten sites, not a cap): PNG height grows; titles, ticks, and footer remain visible (task 1).
 - Weather starts differ: retain real timestamps and warn about unequal starts (task 1).
 - A site never degrades: do not invent a degradation marker (task 1).
 - Importer defaults and required options: resolve and validate them the same way as `import` (task 2).
@@ -32,7 +32,7 @@
 
 - [ ] Write offline tests using the existing fixture and terrain constants from `integration_test/run_pow.py` (no live lookup). Freeze the existing single-site degradation time near **2026-03-14 12:02 PT** and its legend label. Build ten panels from the same prepared series with distinct names; assert `len(fig.axes) == 10`, all x-limits and major ticks match, each row shows time tick labels, and there is one figure-level legend and one model reference. Check rendered title/tick bounds do not overlap adjacent rows or the footer. Reuse the series below freezing to assert no purple marker. Shift a duplicate by one hour to assert its first plotted timestamp stays shifted and the figure notes the mismatch.
 - [ ] Run `venv/bin/python -m pytest tests/test_pow_plot.py -q`; new bulk tests should fail against the existing single-site API.
-- [ ] Move the curve, shading, integrals, and degradation markers into a shared private axes renderer. Keep figure layout separate. Bulk uses common absolute x-limits and Pacific ticks; explicitly enable bottom labels on every shared axis. Increase figure height per site, use titles like `Heather Meadows | 4,905 ft · 35° · SSW`, and reuse the existing legend labels and reference text once. Do not add markers for absent events or extend curves beyond observed data.
+- [ ] Move the curve, shading, integrals, and degradation markers into a shared private axes renderer. Keep figure layout separate. Bulk uses common absolute x-limits and the same tick-label time zone as the single-site plot; explicitly enable bottom labels on every shared axis. Increase figure height per site, use titles like `Heather Meadows | 4,905 ft · 35° · SSW`, and reuse the existing legend labels and reference text once. Do not add markers for absent events or extend curves beyond observed data.
 - [ ] Rerun the focused tests and inspect a ten-panel PNG in the system temporary directory. Commit the renderer and tests separately from the CLI.
 
 ### 2. Wire YAML to the existing workflow
@@ -45,4 +45,12 @@
 - [ ] Run `venv/bin/python -m pytest tests/test_bulk_pow_plot.py -q`; expect failure because the command is not registered yet.
 - [ ] Parse YAML with `yaml.safe_load` and validate the schema. In the CLI, validate keys against the selected registered Click import command, excluding `lat`, `lon`, and `output`. Use its Click context with a `default_map` of YAML options plus site coordinates to apply the existing defaults, conversions, and required-option checks. Validate importer args before any network calls; call `fetch_weather()` with the resolved params minus `output`, without invoking the JSON-writing command. In the workflow module, call `get_terrain_data()` and `prepare_effective_temp_data()` per site. Pass the terrain values as target inputs without changing the importer's grid metadata or elevation. Wrap fetch/terrain/data failures with the site name and save only after all panels are ready.
 - [ ] Document the YAML example, importer options, day offsets versus plotted timestamps, and how to read the markers. Keep the existing chart index's JSON-input description scoped to single-site commands.
-- [ ] Rerun the focused tests, then `make test` and `make docs-check`. Run `ULLRS_SECRET_NO_SHOW=1 make integration_test` and inspect the existing powder output to check the refactor; this existing suite needs live terrain. Do not commit regenerated images unless intentionally updated. Commit the CLI, tests, and docs.
+- [ ] Rerun the focused tests, then `make test` and `make docs-check`. Commit the CLI, tests, and docs.
+
+### 3. Integration test
+
+**Files:** Add `integration_test/test_bulk_pow.py`; add it to the existing `make integration_test` target.
+
+- [ ] Write `test_bulk_pow_workflow` using the real bulk CLI, YAML parser, effective-temperature calculation, and PNG renderer. Repeat the site setup from `integration_test/run_pow.py` under ten distinct names. Stub only weather and terrain lookups: load `integration_test/pow_weather_data.json` once and return the same fixture and terrain values for each site. Write the YAML and PNG to pytest's `tmp_path`.
+- [ ] Assert the command succeeds, both lookups receive every site, and the output PNG is readable. Inspect the ten-row PNG for aligned time labels, visible degradation markers, and one shared footer. No new fixture files or live requests are needed for this test.
+- [ ] Run `venv/bin/python -m pytest integration_test/test_bulk_pow.py -q` for the offline bulk check. Run `ULLRS_SECRET_NO_SHOW=1 make integration_test` to also check the existing charts; those runners use live terrain. Inspect the existing single-site powder output for regressions. Commit the integration test and Makefile change.
