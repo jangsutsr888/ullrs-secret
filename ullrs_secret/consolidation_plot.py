@@ -17,6 +17,7 @@ from ullrs_secret.core import (
 )
 from ullrs_secret.plot_utils import (
     format_weather_time_axis,
+    weather_time_title,
     compute_segment_integral,
     find_crossings_and_segments,
 )
@@ -364,7 +365,8 @@ def plot_d_total_curve(times: List[datetime], effective_temps: List[Optional[flo
 
     ax.set_title(
         f"Corn Base Consolidation - Elev: {elevation_ft} ft | Initial Snow Density: {real_density*100:.0f}%\n"
-        f"Location: {lat_str}, {lon_str} | Slope: {slope_deg:.0f}° {aspect_label} aspect\n"
+        f"Location: {lat_str}, {lon_str} | Slope: {slope_deg:.0f}° {aspect_label} aspect"
+        f"{weather_time_title(times)}\n"
         f"SWE: {swe_mm} mm | Initial Depth: {h0_snow_cm} cm",
         fontsize=18, fontweight="bold", pad=15
     )

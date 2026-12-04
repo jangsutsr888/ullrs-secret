@@ -54,7 +54,8 @@ def test_ten_aligned_powder_panels(series, tmp_path):
         assert footer.y1 < fig.axes[-1].get_tightbbox(renderer).y0
         reference, = [text for text in fig.texts if "Effective Temperature Reference Manual" in text.get_text()]
         assert reference.get_bbox_patch().get_window_extent(renderer).y1 + .12 * fig.dpi < footer.y0
-        heading, = [text for text in fig.texts if text.get_text() == "Powder preservation comparison"]
+        heading, = [text for text in fig.texts if text.get_text() == "Powder preservation comparison — UTC-07:00"]
+        assert all(len(label.get_text().split()) == 2 for label in fig.axes[0].get_xticklabels())
         assert heading.get_window_extent(renderer).y0 > fig.axes[0].get_tightbbox(renderer).y1 + .12 * fig.dpi
         fig.savefig(tmp_path / "comparison.png")
     finally:

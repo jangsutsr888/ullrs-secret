@@ -10,6 +10,7 @@ from matplotlib.axes import Axes
 
 from ullrs_secret.plot_utils import (
     format_weather_time_axis,
+    weather_time_title,
     compute_segment_integral,
     find_crossings_and_segments,
 )
@@ -82,7 +83,8 @@ def plot_pow_forecast(times: List[datetime], effective_temps: List[Optional[floa
 
     ax.set_title(
         f"Powder Preservation Forecast - Elev: {elevation_ft} ft\n"
-        f"Location: {lat_str}, {lon_str} | Slope: {slope_deg:.0f}° {aspect_label} aspect",
+        f"Location: {lat_str}, {lon_str} | Slope: {slope_deg:.0f}° {aspect_label} aspect"
+        f"{weather_time_title(times)}",
         fontsize=18,
     )
     plt.xticks(rotation=45, ha="right", fontsize=12)
@@ -210,8 +212,9 @@ def _draw_powder_panel(ax: Axes, times: Sequence[datetime],
         )
 
 
-def plot_bulk_pow_forecast(panels: Sequence[PowderPanel]) -> matplotlib.figure.Figure:
-    """Stack powder panels on aligned absolute timelines with local labels."""
+def plot_bulk_pow_forecast(panels: Sequence[PowderPanel], *,
+                           timezone_label: Optional[str] = None) -> matplotlib.figure.Figure:
+    """Stack aligned powder panels; the importer label is for the title only."""
     if not panels or any(not panel.times for panel in panels):
         raise ValueError("Each powder panel needs weather timestamps.")
 
@@ -237,7 +240,9 @@ def plot_bulk_pow_forecast(panels: Sequence[PowderPanel]) -> matplotlib.figure.F
         handles, labels = ax.get_legend_handles_labels()
         legend.update(zip(labels, handles))
 
-    heading = "Powder preservation comparison"
+    heading = "Powder preservation comparison" + weather_time_title(
+        panels[0].times, timezone_label=timezone_label, varying_offsets=offset_changes,
+    )
     if starts_differ:
         heading += " — site start times differ"
     fig.suptitle(heading, y=1 - .12 / figure_height, fontsize=16)

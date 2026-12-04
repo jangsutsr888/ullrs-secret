@@ -22,6 +22,7 @@ def test_chart_labels_imported_clock_time(plot):
     fig = plot(times, [27.0] * len(times), 4500, lat=46, lon=-121)
     try:
         assert fig.axes[0].xaxis.get_major_formatter()(mdates.date2num(first)) == "03/14 12:00"
+        assert "UTC+01:00" in fig.axes[0].get_title()
     finally:
         plt.close(fig)
 
@@ -32,6 +33,7 @@ def test_repeated_clock_hour_has_distinct_labels():
     )]
     fig = plot_pow_forecast(times, [27.0, 28.0], 4500, 46, -121)
     try:
+        assert "first sample: UTC-07:00" in fig.axes[0].get_title()
         formatter = fig.axes[0].xaxis.get_major_formatter()
         assert [formatter(mdates.date2num(t)) for t in times] == [
             "11/01 01:00 -0700", "11/01 01:00 -0800",

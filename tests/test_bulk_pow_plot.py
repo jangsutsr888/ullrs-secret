@@ -5,6 +5,7 @@ import yaml
 from click.testing import CliRunner
 from PIL import Image
 
+import ullrs_secret.cli as commands
 from ullrs_secret.cli import cli
 from ullrs_secret.importers import get_importer
 from ullrs_secret.models import WeatherData
@@ -58,7 +59,16 @@ def services(monkeypatch):
     ({}, ("best_match", "America/Los_Angeles")),
     ({"model": "ecmwf", "timezone": "Europe/Zurich"}, ("ecmwf", "Europe/Zurich")),
 ])
-def test_yml_importer_options_and_output(inputs, services, options, expected):
+def test_yml_importer_options_and_output(inputs, services, options, expected, monkeypatch):
+    render = commands.plot_bulk_pow_forecast
+    titles = []
+
+    def capture_title(*args, **kwargs):
+        fig = render(*args, **kwargs)
+        titles.extend(text.get_text() for text in fig.texts)
+        return fig
+
+    monkeypatch.setattr(commands, "plot_bulk_pow_forecast", capture_title)
     config, path = inputs
     config["importer"]["options"] = options
     fetches, lookups = services()
@@ -67,6 +77,7 @@ def test_yml_importer_options_and_output(inputs, services, options, expected):
     assert lookups == [(46.91, -121.49), (48.86, -121.70)]
     assert [(d["lat"], d["lon"]) for d in fetches] == lookups
     assert [(d["model"], d["timezone"]) for d in fetches] == [expected, expected]
+    assert f"Powder preservation comparison — {expected[1]}" in titles
     with Image.open(path.parent / "comparison.png") as img:
         assert img.format == "PNG"
         img.verify()

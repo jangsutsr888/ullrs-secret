@@ -110,7 +110,8 @@ def bulk_pow_plot(config_file):
             return fetch_weather(config.source, **params_by_site[site.name])
 
         panels = build_powder_panels(config, fetch_site)
-        fig = plot_bulk_pow_forecast(panels)
+        timezone_label = params_by_site[config.sites[0].name].get("timezone")
+        fig = plot_bulk_pow_forecast(panels, timezone_label=timezone_label)
         try:
             fig.savefig(config.output, format="png", dpi=150, bbox_inches="tight")
             click.echo(f"Chart saved to: {config.output}")
