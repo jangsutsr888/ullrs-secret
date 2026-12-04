@@ -21,7 +21,7 @@ from ullrs_secret.models import WeatherData
 
 logger = logging.getLogger(__name__)
 
-def format_weather_time_axis(ax: Axes, times: Sequence[datetime]) -> None:
+def format_weather_time_axis(ax: Axes, times: Sequence[datetime], *, show_offset: bool = False) -> None:
     """Locate ticks by instant and label them with offsets recorded by the importer."""
     ax.xaxis.set_major_locator(mdates.HourLocator(byhour=(0, 6, 12, 18), tz=timezone.utc))
     ax.xaxis.set_minor_locator(mdates.HourLocator(tz=timezone.utc))
@@ -31,7 +31,7 @@ def format_weather_time_axis(ax: Axes, times: Sequence[datetime]) -> None:
     recorded = sorted(times, key=mdates.date2num)
     positions = mdates.date2num(recorded)
     offsets = [t.utcoffset() for t in recorded]
-    label_format = "%m/%d %H:%M %z" if len(set(offsets)) > 1 else "%m/%d %H:%M"
+    label_format = "%m/%d %H:%M %z" if show_offset or len(set(offsets)) > 1 else "%m/%d %H:%M"
 
     def label(position, _index):
         i = max(0, bisect_right(positions, position) - 1)
