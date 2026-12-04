@@ -16,7 +16,7 @@ from ullrs_secret.core import (
     get_consolidation_coefficients,
 )
 from ullrs_secret.plot_utils import (
-    PT_ZONE,
+    format_weather_time_axis,
     compute_segment_integral,
     find_crossings_and_segments,
 )
@@ -364,16 +364,15 @@ def plot_d_total_curve(times: List[datetime], effective_temps: List[Optional[flo
 
     ax.set_title(
         f"Corn Base Consolidation - Elev: {elevation_ft} ft | Initial Snow Density: {real_density*100:.0f}%\n"
-        f"Location: {lat_str}, {lon_str} | Slope: {slope_deg:.0f}° {aspect_label} aspect | Timezone: US Pacific Time (PT)\n"
+        f"Location: {lat_str}, {lon_str} | Slope: {slope_deg:.0f}° {aspect_label} aspect\n"
         f"SWE: {swe_mm} mm | Initial Depth: {h0_snow_cm} cm",
         fontsize=18, fontweight="bold", pad=15
     )
 
     ax.set_ylabel("Depth from Surface (cm)", fontsize=14)
-    ax.set_xlabel("Time (Pacific Time)", fontsize=14)
+    ax.set_xlabel("Time (weather source)", fontsize=14)
 
-    ax.xaxis.set_major_locator(mdates.HourLocator(interval=6, tz=PT_ZONE))
-    ax.xaxis.set_major_formatter(mdates.DateFormatter("%m/%d %H:00", tz=PT_ZONE))
+    format_weather_time_axis(ax, times)
 
     ax.set_ylim(bottom=h0_snow_cm, top=0) # Double check inversion, bottom is ground, top is surface
     ax.set_xlim(left=v_times[0], right=v_times[-1])
