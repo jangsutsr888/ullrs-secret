@@ -29,6 +29,10 @@
 - Update tests and the relevant dedicated documentation page when public
   behavior changes.
 - Treat checked-in user changes as intentional and avoid unrelated cleanup.
+- Put ad hoc temporary files (including mockups, scratch scripts, and test
+  output) in the system temporary directory (`$TMPDIR` or `tempfile`), not
+  in the repository, even when the files would be ignored by Git. Keep
+  intentional repository outputs in their documented locations.
 - Do not present chart output as avalanche, glacier-travel, navigation, or
   route-safety advice.
 
