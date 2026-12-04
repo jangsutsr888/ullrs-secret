@@ -37,6 +37,7 @@ def test_ten_aligned_powder_panels(series, tmp_path):
     fig = pow_plot.plot_bulk_pow_forecast(panels)
     try:
         assert len(fig.axes) == 10
+        fig.set_dpi(150)
         fig.canvas.draw()
         assert len(fig.legends) == 1
         assert sum("Effective Temperature Reference Manual" in text.get_text() for text in fig.texts) == 1
@@ -51,6 +52,10 @@ def test_ten_aligned_powder_panels(series, tmp_path):
                 assert ax.get_tightbbox(renderer).y1 < fig.axes[i - 1].get_tightbbox(renderer).y0
         footer = fig.legends[0].get_window_extent(renderer)
         assert footer.y1 < fig.axes[-1].get_tightbbox(renderer).y0
+        reference, = [text for text in fig.texts if "Effective Temperature Reference Manual" in text.get_text()]
+        assert reference.get_bbox_patch().get_window_extent(renderer).y1 + .12 * fig.dpi < footer.y0
+        heading, = [text for text in fig.texts if text.get_text() == "Powder preservation comparison"]
+        assert heading.get_window_extent(renderer).y0 > fig.axes[0].get_tightbbox(renderer).y1 + .12 * fig.dpi
         fig.savefig(tmp_path / "comparison.png")
     finally:
         plt.close(fig)

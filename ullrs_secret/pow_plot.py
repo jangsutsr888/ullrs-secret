@@ -215,10 +215,10 @@ def plot_bulk_pow_forecast(panels: Sequence[PowderPanel]) -> matplotlib.figure.F
     if not panels or any(not panel.times for panel in panels):
         raise ValueError("Each powder panel needs weather timestamps.")
 
-    figure_height = 3.1 * len(panels) + 3.1
+    figure_height = 3.1 * len(panels) + 3.8
     fig, rows = plt.subplots(len(panels), 1, squeeze=False, figsize=(15, figure_height))
-    fig.subplots_adjust(left=.085, right=.965, top=1 - .55 / figure_height,
-                        bottom=2.85 / figure_height, hspace=.45)
+    fig.subplots_adjust(left=.085, right=.965, top=1 - .8 / figure_height,
+                        bottom=3.3 / figure_height, hspace=.45)
     window_start = min(min(panel.times) for panel in panels)
     window_end = max(max(panel.times) for panel in panels)
     padding = max(timedelta(minutes=15), (window_end - window_start) * .012)
@@ -242,7 +242,7 @@ def plot_bulk_pow_forecast(panels: Sequence[PowderPanel]) -> matplotlib.figure.F
         heading += " — site start times differ"
     fig.suptitle(heading, y=1 - .12 / figure_height, fontsize=16)
     fig.legend(legend.values(), legend.keys(), loc="center", ncol=min(4, len(legend)),
-               bbox_to_anchor=(.5, 2.4 / figure_height), fontsize=9)
+               bbox_to_anchor=(.5, 2.75 / figure_height), fontsize=9)
     fig.text(.5, .20 / figure_height, POWDER_REFERENCE, ha="center", va="bottom",
              fontsize=8, family="monospace", linespacing=1.25,
              bbox=dict(facecolor="ghostwhite", edgecolor="lightgray", boxstyle="round,pad=.6"))
