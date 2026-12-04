@@ -49,3 +49,11 @@ A purple line marks the first modeled degradation; no line means the model
 did not mark degradation within the available window. The model assumes new
 powder at the start of each window and does not detect new snowfall. These
 charts describe estimated snow quality, not route or avalanche safety.
+
+.. figure:: ../_generated/examples/integration-bulk-pow-forecast.png
+   :alt: Ten aligned powder preservation panels with local time labels and one shared legend.
+   :width: 100%
+
+   Offline integration output. All ten panels reuse the Heather Meadows
+   weather and terrain fixture to check alignment and layout; they do not
+   represent ten distinct forecasts.
