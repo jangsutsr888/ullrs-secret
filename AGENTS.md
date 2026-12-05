@@ -62,8 +62,8 @@
 
 ## Repository-specific skills
 
-- Codex automatically discovers repository skills under
-  `.agents/skills/<skill-name>/SKILL.md`.
+- Pi (when project resources are trusted) and Codex discover repository skills
+  under `.agents/skills/<skill-name>/SKILL.md`.
+- Use `ullrs-secret-release` for release preparation and publishing.
 - Do not add a repository skill unless a focused, recurring workflow needs
-  instructions or tooling beyond this file. No repository-specific skill is
-  currently required.
+  instructions or tooling beyond this file.

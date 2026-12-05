@@ -112,6 +112,9 @@ ULLRS_SECRET_NO_SHOW=1 make integration_test
 
 ## Releasing
 
+The [release skill](.agents/skills/ullrs-secret-release/SKILL.md) summarizes
+this workflow for Pi. Pi discovers it when the project is trusted.
+
 Release notes live in
 [CHANGELOG.md](https://github.com/jangsutsr888/ullrs-secret/blob/main/CHANGELOG.md).
 Add user-visible changes under **Unreleased** as they land, then move them under
@@ -170,9 +173,11 @@ every release and do not reuse a version that has reached PyPI.
    Publisher.
 9. Confirm the version and both distribution files on
    [PyPI](https://pypi.org/project/ullrs-secret/), then test the public index in
-   a fresh environment:
+   a fresh environment. Create the GitHub Release from the existing tag with
+   the matching changelog section as its body:
 
    ```console
+   gh release create vX.Y.Z --verify-tag --title vX.Y.Z --notes-file /path/to/release-notes.md
    python3 -m venv /tmp/ullrs-secret-release-check
    /tmp/ullrs-secret-release-check/bin/python -m pip install \
        --no-cache-dir ullrs-secret==X.Y.Z
