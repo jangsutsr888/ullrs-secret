@@ -1,16 +1,18 @@
 """Unified CLI for ullrs-secret."""
 
 from datetime import datetime
+from pathlib import Path
 
 import click
 import matplotlib.pyplot as plt
 
+from ullrs_secret.bulk_pow_plot import build_powder_panels, load_bulk_config
 from ullrs_secret.consolidation_plot import plot_d_total_curve
 from ullrs_secret.corn_plot import plot_corn_forecast
-from ullrs_secret.importers import get_registry
+from ullrs_secret.importers import fetch_weather, get_registry
 from ullrs_secret.models import WeatherData
 from ullrs_secret.plot_utils import prepare_effective_temp_data
-from ullrs_secret.pow_plot import plot_pow_forecast
+from ullrs_secret.pow_plot import plot_bulk_pow_forecast, plot_pow_forecast
 from ullrs_secret.snotel import find_nearest_snotel_stations, get_snotel_report
 from ullrs_secret.terrain import get_terrain_data
 
@@ -48,7 +50,7 @@ def consolidation_plot(file, start, end, swe, depth, slope, aspect, elevation, d
         weather_data, start_days=start, end_days=end, slope_deg=slope, aspect_deg=aspect, target_elevation_ft=elevation
     )
 
-    fig = plot_d_total_curve(f_times, effective_temps, elevation_ft, swe_mm=swe, h0_snow_cm=depth, slope_deg=slope, aspect_deg=aspect, snow_density=density, lat=lat, lon=lon)
+    fig = plot_d_total_curve(f_times, effective_temps, elevation_ft, swe_mm=swe, h0_snow_cm=depth, slope_deg=slope, aspect_deg=aspect, snow_density=density, lat=lat, lon=lon, weather_source=weather_data.source)
     
     fig.savefig(output, dpi=150, bbox_inches="tight")
     click.echo(f"Chart saved to: {output}")
@@ -76,13 +78,55 @@ def pow_plot(file, start, end, slope, aspect, elevation, no_show, output):
         weather_data, start_days=start, end_days=end, slope_deg=slope, aspect_deg=aspect, target_elevation_ft=elevation
     )
 
-    fig = plot_pow_forecast(f_times, effective_temps, elevation_ft, lat, lon, slope_deg=slope, aspect_deg=aspect)
+    fig = plot_pow_forecast(f_times, effective_temps, elevation_ft, lat, lon, slope_deg=slope, aspect_deg=aspect, weather_source=weather_data.source)
     
     fig.savefig(output, dpi=150, bbox_inches="tight")
     click.echo(f"Chart saved to: {output}")
     
     if not no_show:
         plt.show()
+
+
+@cli.command("bulk-pow-plot")
+@click.argument("config_file", type=click.Path(exists=True, dir_okay=False, path_type=Path))
+def bulk_pow_plot(config_file):
+    """Compare powder preservation at the sites listed in a YAML file."""
+    try:
+        config = load_bulk_config(config_file)
+        importer = import_cmd.commands.get(config.source)
+        if importer is None:
+            raise ValueError(f"Unknown importer: {config.source!r}.")
+        allowed = {param.name for param in importer.params} - {"lat", "lon", "output", "help"}
+        if unknown := config.options.keys() - allowed:
+            raise ValueError(f"Unknown or reserved importer option(s): {', '.join(sorted(unknown))}.")
+
+        params_by_site = {}
+        for site in config.sites:
+            defaults = dict(config.options, lat=site.lat, lon=site.lon)
+            with importer.make_context(config.source, [], default_map=defaults) as context:
+                params_by_site[site.name] = {key: value for key, value in context.params.items() if key != "output"}
+
+        def fetch_site(site):
+            return fetch_weather(config.source, **params_by_site[site.name])
+
+        panels = build_powder_panels(config, fetch_site)
+        importer_params = params_by_site[config.sites[0].name]
+        options_label = ", ".join(
+            f"{key}={value}" for key, value in sorted(importer_params.items())
+            if key not in {"lat", "lon", "timezone"} and value is not None
+        )
+        source_label = f"{config.source} ({options_label})" if options_label else config.source
+        fig = plot_bulk_pow_forecast(panels, timezone_label=importer_params.get("timezone"),
+                                     weather_source=source_label)
+        try:
+            fig.savefig(config.output, format="png", dpi=150, bbox_inches="tight")
+            click.echo(f"Chart saved to: {config.output}")
+            if not config.no_show:
+                plt.show()
+        finally:
+            plt.close(fig)
+    except (ValueError, OSError) as exc:
+        raise click.ClickException(str(exc)) from exc
 
 
 # --- corn-plot command ---
@@ -105,7 +149,7 @@ def corn_plot(file, start, end, slope, aspect, elevation, density, no_show, outp
         weather_data, start_days=start, end_days=end, slope_deg=slope, aspect_deg=aspect, target_elevation_ft=elevation
     )
 
-    fig = plot_corn_forecast(f_times, effective_temps, elevation_ft, lat, lon, slope_deg=slope, aspect_deg=aspect, snow_density=density)
+    fig = plot_corn_forecast(f_times, effective_temps, elevation_ft, lat, lon, slope_deg=slope, aspect_deg=aspect, snow_density=density, weather_source=weather_data.source)
     
     fig.savefig(output, dpi=150, bbox_inches="tight")
     click.echo(f"Chart saved to: {output}")

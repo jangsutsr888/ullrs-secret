@@ -84,6 +84,21 @@ Plotting
 ``plot_d_total_curve(...)``
    Return a Matplotlib figure for the multi-layer consolidation profile.
 
+All three single-site functions accept the optional keyword ``weather_source``
+for the title. When plotting imported data, pass ``weather_source=weather.source``.
+This label does not change the calculation or the time axis.
+
+``ullrs_secret.pow_plot.plot_bulk_pow_forecast(panels, *, timezone_label=None, weather_source=None)``
+   Return one Matplotlib figure with aligned powder-preservation panels in input
+   order. This renderer does not read YAML or fetch weather or terrain. The
+   optional ``timezone_label`` and ``weather_source`` are title text only;
+   axis labels still follow the offsets in the supplied timestamps.
+
+``ullrs_secret.pow_plot.PowderPanel(name, times, effective_temps, elevation_ft, slope_deg, aspect_deg)``
+   Describe one panel using offset-aware datetimes, effective temperatures
+   in Fahrenheit (or ``None`` for missing values), and terrain in feet and
+   degrees. Use :doc:`../charts/bulk-pow-plot` for the complete YAML workflow.
+
 Terrain and snow data
 ---------------------
 

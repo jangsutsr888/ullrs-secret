@@ -1,7 +1,7 @@
 Chart commands
 ==============
 
-All three chart commands read the same :doc:`../reference/weather-format` and
+The three single-site chart commands read the same :doc:`../reference/weather-format` and
 use the :doc:`../model`. Their difference is the snow-state question asked
 after the effective-temperature series has been calculated.
 
@@ -26,10 +26,10 @@ after the effective-temperature series has been calculated.
      - Dry, slush, and crust layers through depth
      - ``d_total_curve.png``
 
-Shared command behavior
------------------------
+Single-site command behavior
+----------------------------
 
-Every command accepts an input JSON path, ``--start``, ``--end``, ``--slope``,
+Each single-site command accepts an input JSON path, ``--start``, ``--end``, ``--slope``,
 ``--aspect``, ``--elevation``, ``--no-show``, and ``--output``. ``--start`` and
 ``--end`` are day offsets from the first observation, not calendar dates.
 
@@ -39,11 +39,13 @@ The plot is shown interactively unless ``--no-show`` is supplied. Use
 The charts are comparative decision tools. A useful practice is to render the
 same weather file for several aspects or elevations, give every file a
 descriptive ``--output`` name, and compare transition timing rather than rely
-on a single line.
+on a single line. To compare several forecast locations directly from one
+configuration file, use :doc:`bulk-pow-plot`.
 
 .. toctree::
    :maxdepth: 1
 
    pow-plot
+   bulk-pow-plot
    corn-plot
    consolidation-plot

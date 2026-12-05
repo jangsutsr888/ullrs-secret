@@ -16,6 +16,7 @@ EXPECTED_PAGES = {
     "limitations.html": "Limitations and field use",
     "feedback.html": "Feedback and issue reporting",
     "charts/pow-plot.html": "pow-plot",
+    "charts/bulk-pow-plot.html": "bulk-pow-plot",
     "charts/corn-plot.html": "corn-plot",
     "charts/consolidation-plot.html": "consolidation-plot",
     "importers/openmeteo.html": "Open-Meteo",
@@ -30,6 +31,7 @@ CJK_PATTERN = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
 
 NAVIGATION_TARGETS = [
     "charts/pow-plot.html",
+    "charts/bulk-pow-plot.html",
     "charts/corn-plot.html",
     "charts/consolidation-plot.html",
     "importers/openmeteo.html",
@@ -40,6 +42,7 @@ NAVIGATION_TARGETS = [
 
 REQUIRED_IMAGE_NAMES = [
     "integration-pow-forecast.png",
+    "integration-bulk-pow-forecast.png",
     "integration-corn-forecast.png",
     "integration-consolidation-profile.png",
     "nws-base-page.png",

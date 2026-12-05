@@ -12,6 +12,7 @@ DESTINATION_DIR = PROJECT_ROOT / "docs" / "_generated" / "examples"
 
 IMAGE_NAMES = [
     "integration-pow-forecast.png",
+    "integration-bulk-pow-forecast.png",
     "integration-corn-forecast.png",
     "integration-consolidation-profile.png",
     "nws-base-page.png",

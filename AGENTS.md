@@ -29,6 +29,10 @@
 - Update tests and the relevant dedicated documentation page when public
   behavior changes.
 - Treat checked-in user changes as intentional and avoid unrelated cleanup.
+- Put ad hoc temporary files (including mockups, scratch scripts, and test
+  output) in the system temporary directory (`$TMPDIR` or `tempfile`), not
+  in the repository, even when the files would be ignored by Git. Keep
+  intentional repository outputs in their documented locations.
 - Do not present chart output as avalanche, glacier-travel, navigation, or
   route-safety advice.
 
@@ -58,8 +62,8 @@
 
 ## Repository-specific skills
 
-- Codex automatically discovers repository skills under
-  `.agents/skills/<skill-name>/SKILL.md`.
+- Pi (when project resources are trusted) and Codex discover repository skills
+  under `.agents/skills/<skill-name>/SKILL.md`.
+- Use `ullrs-secret-release` for release preparation and publishing.
 - Do not add a repository skill unless a focused, recurring workflow needs
-  instructions or tooling beyond this file. No repository-specific skill is
-  currently required.
+  instructions or tooling beyond this file.

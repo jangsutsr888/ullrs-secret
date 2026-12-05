@@ -8,7 +8,7 @@ LONG_DESCRIPTION = (PROJECT_ROOT / "README.md").read_text(encoding="utf-8")
 
 setup(
     name="ullrs-secret",
-    version="1.0.1",
+    version="1.1.0",
     description="Ullr's Secret — backcountry ski snow conditions forecaster",
     long_description=LONG_DESCRIPTION,
     long_description_content_type="text/markdown",
@@ -34,6 +34,7 @@ setup(
         "pandas>=2.2",
         "scipy==1.13.1",
         "pytz>=2024.1",
+        "PyYAML>=6",
         "cdsapi",
         "xarray",
         "netCDF4",
